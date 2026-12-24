@@ -8,7 +8,7 @@
 //   win            { x, y, w, h, t, c, b }     a program window: title, one line inside, button
 //   part           { x, y, w, h, t, key }      one piece of a bar; key colours its edge
 //   phone          { x, y, t }                 wifi        { x, y }             waves
-//   server, hub, sw, router, printer { x, y, t }    z on any item makes it smaller or bigger
+//   server, hub, sw, router, cloud, printer { x, y, t }    z on any item makes it smaller or bigger
 // A Packet Tracer step can also use draw instead of img when no real screenshot is possible.
 // t is a word on the drawing: a number points into w (so it can be translated), text is shown as it is.
 const px = n => `style="font-size:calc(${n}px*min(var(--fz),1.2)*var(--p))"`;
@@ -28,6 +28,7 @@ const SHAPE = {
   hub: (o, t) => `<rect class="scr" x="-72" y="-34" width="144" height="68" rx="13"/><path class="port" d="M-44 21h88"/><text y="4" text-anchor="middle" font-weight="600" ${px(21)}>${t}</text>`,
   sw: (o, t) => `<rect class="scr key" x="-72" y="-34" width="144" height="68" rx="13"/><path class="port" d="M-44 21h88"/><text y="4" text-anchor="middle" font-weight="600" ${px(21)}>${t}</text>`,
   router: (o, t) => `<ellipse class="scr key" rx="78" ry="42"/><text y="7" text-anchor="middle" font-weight="600" ${px(21)}>${t}</text>`,
+  cloud: (o, t) => `<path class="scr key" stroke-linejoin="round" d="M-66 38a27 27 0 0 1-12-51 36 36 0 0 1 50-26 44 44 0 0 1 75 9 35 35 0 0 1 22 68z"/><text y="12" text-anchor="middle" font-weight="600" ${px(20)}>${t}</text>`,
   printer: (o, t) => `<path class="scr" d="M-36-30v-26h72v26"/><rect class="scr" x="-66" y="-30" width="132" height="66" rx="13"/><path class="std" d="M-34 50h68"/><text y="10" text-anchor="middle" font-weight="600" ${px(19)}>${t}</text>`,
   win: (o, t) => `<rect class="scr" x="${-o.w / 2}" y="${-o.h / 2}" width="${o.w}" height="${o.h}" rx="14"/><path class="std thin" d="M${-o.w / 2} ${40 - o.h / 2}h${o.w}"/><text x="${18 - o.w / 2}" y="${27 - o.h / 2}" font-weight="600" ${px(17)}>${t}</text>${o.c ? `<text class="soft" text-anchor="middle" y="6" ${px(16)}>${esc(o.c)}</text>` : ""}${o.b ? `<rect class="btn-d" x="${o.w / 2 - 128}" y="${o.h / 2 - 58}" width="110" height="40" rx="9"/><text class="btn-t" x="${o.w / 2 - 73}" y="${o.h / 2 - 32}" text-anchor="middle" font-weight="600" ${px(17)}>${esc(o.b)}</text>` : ""}`,
   go: o => MOVER[o.icon] ? MOVER[o.icon] : o.icon === "letter" ? `<rect class="env" x="-27" y="-18" width="54" height="36" rx="5"/><path class="flap" d="M-25-15 0 5 25-15"/>`

@@ -98,10 +98,11 @@ function nextButton() {
   const x = LIST[num]; if (!x) return "";
   return READY[x.n] ? `<button type="button" class="main" data-next>${T.nextLab}: ${esc(title(x))}${icon.next}</button>` : `<p class="soon">${T.nextLab}: ${esc(title(x))} (${T.soon})</p>`;
 }
+let visit = 0;
 function openLab(n, s) {
   if (lab && num === n && s !== "sheet") { step = null; return go(s); }
-  const at = location.hash;
-  getLab(n).then(L => { if (location.hash !== at) return; openGroup = LIST[n - 1].g;
+  const me = visit;      // only a newer page change cancels the loading, not the next step of the lab that still plays
+  getLab(n).then(L => { if (visit !== me) return; openGroup = LIST[n - 1].g;
     if (s === "sheet") { leave("sheet"); pageSheet(L, n); list(); return views(); }
     lab = L; num = n; page = ""; dir = `labs/${READY[n]}/`; step = null; playing = over = false; frame(); go(s);
     if (auto) { auto = solo = false; playing = true; button(); } }, () => { auto = false; leave(""); $("#mid").innerHTML = `<p class="hero">${T.bad}</p>`; });
@@ -186,9 +187,10 @@ function length(i) { return Math.max(readTime(i), i === step ? voice.time() : 0)
 function readTime(i) { const s = st(i); if (s.draw) return ideaTime(s); const words = [...s.do, s.why].join(" ").split(/\s+/).length; return Math.max((s.flow?.length || 0) * BEAT + 1200, Math.min(14000, 3000 + words * 230)); }
 
 /* ---------- drawing ---------- */
-// lab.z makes the devices smaller when there are many. A node can have kind: hub, switch, router, laptop, printer or server (a PC if none).
+// lab.z makes the devices smaller when there are many. A node can have kind: hub, switch, router, cloud, modem, wlc, lwap (access point), tower, laptop, printer or server (a PC if none).
 // A link with a third word, such as "con" for the console cable, is on show only when s.show has that word.
 // A cable is drawn when both its ends are on show. s.cut lists broken cables, s.wait cables that a switch keeps closed.
+// For two cables between the same devices, a fourth word moves the line up or down, such as -11 and 11. In s.cut and s.wait it is the third word.
 const NODE = {
   pc: '<path class="std" d="M0 24v12M-18 36h36"/><rect class="scr" x="-44" y="-36" width="88" height="60" rx="11"/>',
   laptop: '<rect class="scr" x="-44" y="-36" width="88" height="60" rx="9"/><path class="std" d="M-56 34H56"/>',
@@ -199,17 +201,22 @@ const NODE = {
   server: '<rect class="scr" x="-44" y="-40" width="88" height="76" rx="9"/><path class="std" d="M-28 22h56"/>',
   hub: '<rect class="scr" x="-60" y="-26" width="120" height="50" rx="10"/><path class="port" d="M-36 13h72"/>',
   switch: '<rect class="scr key" x="-60" y="-26" width="120" height="50" rx="10"/><path class="port" d="M-36 13h72"/>',
-  router: '<ellipse class="scr key" cx="0" cy="-2" rx="58" ry="29"/>'
+  router: '<ellipse class="scr key" cx="0" cy="-2" rx="58" ry="29"/>',
+  cloud: '<path class="scr key" stroke-linejoin="round" d="M-44 25a18 18 0 0 1-8-34 24 24 0 0 1 33-17 29 29 0 0 1 50 6 23 23 0 0 1 15 45z"/>',
+  modem: '<rect class="scr" x="-52" y="-22" width="104" height="42" rx="10"/><path class="port" d="M-30 11h36"/>',
+  wlc: '<rect class="scr key" x="-56" y="-24" width="112" height="46" rx="8"/><path class="std" d="M-42 13H-14"/>',
+  lwap: '<path class="std" d="M-34-22V-40M34-22V-40"/><rect class="scr" x="-52" y="-22" width="104" height="42" rx="12"/>',
+  tower: '<path class="std" fill="none" d="M0-22V-34M-10-39a14 14 0 0 1 20 0M-19-48a27 27 0 0 1 38 0"/><rect class="scr key" x="-54" y="-22" width="108" height="42" rx="12"/>'
 };
-const pair = (l, a, b) => !!l?.some(x => x.includes(a) && x.includes(b)), fs = n => `style="font-size:calc(${n}px*min(var(--fz),1.2))"`;
+const pair = (l, a, b, dy) => !!l?.some(x => x.includes(a) && x.includes(b) && (x[2] ?? dy) === dy), fs = n => `style="font-size:calc(${n}px*min(var(--fz),1.2))"`;
 function scene(s) {
   const on = k => s.show.includes(k), z = lab.z || 1; let o = "";
-  for (const [a, b, con] of lab.links) if (on(con || "link") && on(a) && on(b)) {
-    const p = lab.nodes[a], q = lab.nodes[b], d = Math.hypot(q.x - p.x, q.y - p.y), r = Math.min(62 * z, d * .37), ux = (q.x - p.x) / d * r, uy = (q.y - p.y) / d * r, cut = pair(s.cut, a, b), w = pair(s.wait, a, b) ? " wait" : "";
-    if (con) { o += `<line class="ln ${con.replace(/\d/, "")}" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`; continue; }
+  for (const [a, b, con, dy = 0] of lab.links) if (on(con || "link") && on(a) && on(b)) {
+    const [p, q] = [a, b].map(n => ({ x: lab.nodes[n].x, y: lab.nodes[n].y + dy })), d = Math.hypot(q.x - p.x, q.y - p.y), r = Math.min(62 * z, d * .37), ux = (q.x - p.x) / d * r, uy = (q.y - p.y) / d * r, cut = pair(s.cut, a, b, dy), w = pair(s.wait, a, b, dy) ? " wait" : "";
+    if (/^(con|air)/.test(con)) { o += `<line class="ln ${con.replace(/\d/, "")}" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`; continue; }
     o += `<line class="ln${cut ? " cut" : ""}" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>` + (cut ? `<path class="gone" d="M${(p.x + q.x) / 2 - 8} ${(p.y + q.y) / 2 - 8}l16 16m0-16l-16 16"/>`
       : `<circle class="dt" cx="${p.x + ux}" cy="${p.y + uy}" r="${6 * Math.max(z, .8)}"/><circle class="dt${w}" cx="${q.x - ux}" cy="${q.y - uy}" r="${6 * Math.max(z, .8)}"/>`); }
-  for (const [k, p] of Object.entries(lab.nodes)) if (on(k)) { const box = /hub|switch|router/.test(p.kind);
+  for (const [k, p] of Object.entries(lab.nodes)) if (on(k)) { const box = /hub|switch|router|cloud|modem|wlc|lwap|tower/.test(p.kind);
     o += `<g transform="translate(${p.x} ${p.y - (box ? 0 : 20 * z)})"><g transform="scale(${z})">${NODE[p.kind || "pc"]}</g><text y="${box ? 1 : 1 * z}" text-anchor="middle" ${fs(z < 1 ? 15 : 19)} font-weight="600">${k}</text>${on(k + ".ip") ? `<text class="ip" y="${z < 1 ? 36 * z + 17 : 64}" text-anchor="middle" ${fs(z < 1 ? 15 : 18)}>${p.now?.[step] || p.ip}</text>` : ""}</g>`; }
   if (!s.show.length) o += `<text x="350" y="120" text-anchor="middle" ${fs(19)} class="ip">${esc(T.appear)}</text>`;
   $("#svg").innerHTML = o + `<g id="pk"></g><text id="say" x="350" y="${z < 1 ? 76 : 84}" text-anchor="middle" ${fs(z < 1 ? 17 : 20)} font-weight="500"></text>`;
@@ -222,10 +229,10 @@ function paint() {
   const i = Math.floor(clock / BEAT), f = (playing || solo || clock) ? s.flow[i] : null;
   $$(".talk li").forEach((e, k) => e.classList.toggle("now", !!f && k === i));
   if (!f) { $("#pk").innerHTML = ""; $("#say").textContent = ""; return; }
-  // f[1] can be a list: the same message goes to several devices at once.
+  // f[1] can be a list: the same message goes to several devices at once. f[7] moves the message up or down, onto one of two cables.
   const p = lab.nodes[f[0]], z = lab.z ? .8 : 1, u = calm ? 1 : Math.min(1, clock % BEAT / (BEAT * .8)), v = u * u * (3 - 2 * u);
   $("#say").textContent = `${f[0]}: ${st(step).say?.[i] || f[3]}`;
-  $("#pk").dataset.k = i; $("#pk").innerHTML = [f[1]].flat().map(n => lab.nodes[n]).map(q => `<g class="hot" transform="translate(${p.x + (q.x - p.x) * v} ${p.y + (q.y - p.y) * v}) scale(${z})"><rect class="${f[2].toLowerCase()}" x="-31" y="-17" width="62" height="34" rx="17"/><text y="5.500" text-anchor="middle" style="font-size:calc(15px*min(var(--fz),1.2))" font-weight="600">${f[2]}</text></g>`).join("");
+  $("#pk").dataset.k = i; $("#pk").innerHTML = [f[1]].flat().map(n => lab.nodes[n]).map(q => `<g class="hot" transform="translate(${p.x + (q.x - p.x) * v} ${p.y + (q.y - p.y) * v + (f[7] || 0)}) scale(${z})"><rect class="${f[2].toLowerCase()}" x="-31" y="-17" width="62" height="34" rx="17"/><text y="5.500" text-anchor="middle" style="font-size:calc(15px*min(var(--fz),1.2))" font-weight="600">${f[2]}</text></g>`).join("");
 }
 requestAnimationFrame(function tick(t) {
   const dt = Math.min(100, t - prev); prev = t; voice.hold(!!$("dialog[open]"));
@@ -295,6 +302,7 @@ function redraw() { if (lab && step !== null && raw(step).draw) { drawIdea(); pa
 document.fonts?.addEventListener("loadingdone", redraw);
 const PAGES = { glossary: pageGlossary, subnet: pageSubnet, ports: pagePorts, binary: pageBinary, commands: pageCommands, interview: pageInterview };
 function route(e) {
+  visit++;
   const [, n, s] = location.hash.split("/");
   $$("dialog[open]").forEach(d => { if (e || d.id !== "dHelp") d.close(); });   // a language change keeps the guide open
   if (READY[n]) openLab(+n, s === "sheet" ? s : +s ? s - 1 : "idea");
