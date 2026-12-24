@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Network Simulator Lab</title>
+<meta name="description" content="Learn networking by building it. Free hands-on networking and security labs with real-life examples, animations and real screenshots.">
+<meta name="author" content="Santanu">
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..700&family=Anek+Devanagari:wght@400..700&family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&family=Newsreader:opsz,wght@6..72,400..600&family=Nunito:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="i18n.js"></script>
+<script src="prefs.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#/"><svg viewBox="0 0 31 32" aria-hidden="true"><path d="M8 8v19M8 16c0-5 3.300-8 7.500-8S23 11 23 16" fill="none" stroke="currentColor" stroke-width="3.600" stroke-linecap="round"/><circle cx="23" cy="24.500" r="3.200" style="fill:var(--hot);stroke:none"/></svg><span>Network Simulator <b>Lab</b></span></a>
+  <button class="find" id="find" type="button"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span data-i="search"></span><kbd>Ctrl K</kbd></button>
+  <div class="tools" role="group" data-label="view">
+    <button type="button" id="vList" data-tip="list"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M5.500 8h1M5.500 12h1"/></svg></button>
+    <button type="button" id="vFocus" data-tip="focus"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/></svg></button>
+    <button type="button" id="vFull" data-tip="full"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+    <button type="button" id="vKeys" data-tip="keys"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+  </div>
+  <a class="credit" href="https://iamsantanu21.github.io/" target="_blank" rel="noopener"><small data-i="by"></small><b>Santanu</b></a>
+  <details class="menu" id="design"><summary data-tip="design"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.700 0 2-1.200 1.400-2.300-.7-1.400.2-2.700 1.800-2.700H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01"/></svg><span data-i="design"></span></summary><div class="pop" id="designPop"></div></details>
+  <details class="menu" id="lang"><summary data-tip="language"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg><span id="langNow"></span></summary><div class="pop" id="langPop"></div></details>
+  <div class="tools" role="group" data-label="mode">
+    <button type="button" id="vHelp" data-tip="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.3-1 .8-1 1.700M12 16.800h.01"/></svg></button>
+    <button type="button" data-mode="light" data-tip="light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button>
+    <button type="button" data-mode="dark" data-tip="dark"><svg viewBox="0 0 24 24"><path d="M20 14A8.500 8.500 0 0 1 10 4a8.500 8.500 0 1 0 10 10z"/></svg></button>
+  </div>
+</header>
+<div class="shell" id="shell">
+  <nav class="list" id="list" data-label="labs"></nav>
+  <main id="mid"></main>
+  <aside id="side"></aside>
+</div>
+<dialog id="dFind" class="box"><input id="q" type="search" autocomplete="off" data-ph="search"><ol id="hits"></ol></dialog>
+<dialog id="dKeys" class="box"></dialog>
+<dialog id="dMain" class="box"></dialog>
+<dialog id="dHelp" class="box" aria-labelledby="gHead"></dialog>
+<dialog id="dImg"><div class="zbar"><button type="button" id="zOut" data-tip="zOut">−</button><span id="zNow" aria-live="polite"></span><button type="button" id="zIn" data-tip="zIn">+</button><button type="button" class="cross" data-shut data-tip="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div id="zBox" tabindex="0"><img id="big" alt="" draggable="false"></div></dialog>
+<script src="catalog.js"></script>
+<script src="glossary.js"></script>
+<script src="extras.js"></script>
+<script src="tools.js"></script>
+<script src="idea.js"></script>
+<script src="voice.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
