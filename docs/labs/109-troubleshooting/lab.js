@@ -1,0 +1,175 @@
+{
+  const A = ["R1", "R2", "Switch0", "Server0", "PC0", "PC1", "Server0.ip", "link"], F = [...A, "PC0.ip", "PC1.ip"], C = (a, b) => [418, 2 * a - 10, 654, 2 * (b - a) + 20], P = (a, b) => [420, 2 * a - 10, 634, 2 * (b - a) + 20];
+  window.LAB = {
+    title: "Troubleshooting challenge", goal: "Open a broken network and find all six faults, one after the other, with a calm plan.",
+    example: "A doctor does not give medicine at once. First come the questions, then the examination, then one treatment, and then a second look.", need: "The file of this lab: two 2911 routers, one 2960 switch, one server, two PCs, and six hidden faults",
+    file: "109-troubleshooting.pkt", audio: true, z: 0.74,
+    nodes: { PC0: { x: 75, y: 104, ip: "10.13.10.21" }, PC1: { x: 75, y: 186, ip: "10.13.20.21" }, Switch0: { x: 215, y: 140, kind: "switch" }, R1: { x: 345, y: 140, kind: "router" }, R2: { x: 470, y: 140, kind: "router" }, Server0: { x: 600, y: 140, kind: "server", ip: "10.13.50.10" } },
+    links: [["PC0", "Switch0"], ["PC1", "Switch0"], ["Switch0", "R1"], ["R1", "R2"], ["R2", "Server0"]],
+    idea: [
+      { t: "Why do we need this?", say: "Until now we have built networks. But in a real job most of the time something is already there, and it does not work. The phone rings, and somebody says: the internet is broken. Then you must find the fault, and you must find it quickly. Finding faults is called troubleshooting.", w: ["It does not work!", "Where is the fault?", "Find it quickly"],
+        draw: [{ k: "row", x: 110, y: 110, t: 0, at: 2 }, { k: "row", x: 110, y: 200, t: 1, at: 4 }, { k: "row", x: 110, y: 290, t: 2, at: 6 }] },
+      { t: "The doctor", say: "Think of a good doctor. The doctor does not give ten medicines at the same time. First come the questions: where does it hurt, and since when? Then comes the examination. Then one treatment. And then the doctor looks again: is it better now? We do exactly the same with a network.", w: ["Ask", "Examine", "Treat one thing", "Look again"],
+        draw: [{ k: "row", y: 85, t: 0, at: 3 }, { k: "row", y: 162, t: 1, at: 5 }, { k: "row", y: 239, t: 2, at: 6 }, { k: "row", y: 316, t: 3, at: 7 }] },
+      { t: "From the bottom to the top", say: "We need a fixed order, or we get lost. So we begin at the bottom. Is the cable alive? Does the computer have a good address? Does it reach its own router? Does it reach the other network? Does the page open? And only at the end: does the name work?", w: ["Cable and address", "Own router", "Other network", "Page and name"],
+        draw: [{ k: "row", y: 85, t: 0, at: 3 }, { k: "row", y: 162, t: 1, at: 5 }, { k: "row", y: 239, t: 2, at: 6 }, { k: "row", y: 316, t: 3, at: 8 }] },
+      { t: "The error speaks", say: "An error message is not your enemy. It is a hint. Request timed out means: no answer came back at all. Destination host unreachable means: a router has answered, and it does not know the way. And if the ping works but the page does not open, then the road is good, and somebody is closing one door.", w: ["Timed out: no answer", "Unreachable: no way", "Ping yes, page no: a door"],
+        draw: [{ k: "row", x: 110, y: 110, t: 0, at: 3 }, { k: "row", x: 110, y: 200, t: 1, at: 5 }, { k: "row", x: 110, y: 290, t: 2, at: 8 }] },
+      { t: "Our plan", say: "In this lab you get a finished network with six faults. The goal is simple: both computers must open the page office.lab. Try it alone first. Write down what you find. If you are stuck, come back here, and we look for the faults together, step by step.", w: ["Six faults", "Try it alone", "Then together"],
+        draw: [{ k: "row", x: 110, y: 110, t: 0, at: 1 }, { k: "row", x: 110, y: 200, t: 1, at: 4 }, { k: "row", x: 110, y: 290, t: 2, at: 7 }] }
+    ],
+    steps: [
+      { t: "The broken network", img: "01-network", hi: [31, 262, 335, 310], show: A, do: ["Download the file of this lab and open it in Packet Tracer.", "Goal: PC0 and PC1 open http://office.lab. Try it alone first."], why: "The file is broken on purpose. One fault you can see at once: two red lights. The other five are hidden." },
+      { t: "First question: an address?", img: "02-pc0-no", hi: [418, 170, 654, 130], show: A, do: ["PC0, Desktop, IP Configuration."], why: "All fields are empty. With a dead cable the PC cannot even ask." },
+      { t: "The other PC is ill too", img: "03-pc1-no", hi: [418, 170, 654, 130], show: A, do: ["PC1, Desktop, IP Configuration."], why: "The light is green, but DHCP failed. An address with 169.254 means: I asked, and nobody answered. So the two PCs have different faults." },
+      { t: "Fault 1: the red light", img: "04-port-down", hi: C(146, 156), show: A, do: ["Switch0, CLI, press Enter. Write this command."], cmd: "show int fa0/1", why: "Read the first line: administratively down. The cable is fine. A person has switched this socket off." },
+      { t: "Switch it on", img: "05-port-up", hi: C(250, 306), show: A, do: ["Switch0, CLI. Paste the text."], cmd: "enable\nconf t\nint fa0/1\nno shutdown\nend", why: "Changed state to up, and the red lights become green. One fault is gone." },
+      { t: "Look exactly", img: "06-pc0-ip", hi: [418, 170, 654, 130], show: [...A, "PC0.ip"], do: ["PC0, IP Configuration. Click Static, then DHCP again."], why: "DHCP is successful, so many people stop looking here. But one of the four numbers is wrong. Do you see it?" },
+      { t: "Near yes, far no", img: "07-pings", hi: P(82, 252), show: [...A, "PC0.ip"], do: ["PC0, Command Prompt. First its own router, then the server."], cmd: "ping 10.13.10.1\nping 10.13.50.10", why: "The router answers at 10.13.10.1. But the PC was told to use 10.13.10.254 as gateway, and there lives nobody.",
+        flow: [["PC0", "Switch0", "ARP", "Who is 10.13.10.254?", "req", ["PC0", "all"]]] },
+      { t: "Fault 2: the wrong gateway", img: "08-gateway", hi: C(187, 292), show: [...A, "PC0.ip"], do: ["Router0, CLI. Press Enter, then paste the text."], cmd: "enable\nconf t\nip dhcp pool SALES\ndefault-router 10.13.10.1\nend\nshow run | section dhcp", why: "Do not repair the PC. Repair the place that gives out the wrong number, or tomorrow the next PC is ill." },
+      { t: "A new error is good news", img: "09-unreachable", hi: P(201, 321), show: [...A, "PC0.ip"], do: ["PC0, Command Prompt."], cmd: "ipconfig /renew\nping 10.13.50.10", why: "Before: silence. Now: Destination host unreachable from 10.13.10.1. We have come one house further. The router answers, but it does not know the way.",
+        flow: [["PC0", "Switch0", "ICMP", "Hello, server!", "req", ["PC0", "Server0"]], ["R1", "Switch0", "ICMP", "Sorry, I do not know this way.", "rep", ["10.13.10.1", "PC0"]]] },
+      { t: "Fault 3: the wrong room", img: "10-vlan-wrong", hi: C(258, 280), show: [...A, "PC0.ip"], do: ["First we help PC1. Switch0, CLI."], cmd: "show vlan brief", why: "Fa0/2 is in VLAN 30, OLD. The room ACCOUNTS, number 20, is empty. In VLAN 30 there is no router that could give an address." },
+      { t: "Into the right room", img: "11-vlan-right", hi: C(158, 272), show: [...A, "PC0.ip"], do: ["Switch0, CLI. Paste the text."], cmd: "conf t\nint fa0/2\nswitchport access vlan 20\nend\nshow vlan brief", why: "Now Fa0/2 stands beside ACCOUNTS." },
+      { t: "PC1 is healthy", img: "12-pc1-ip", hi: [418, 170, 654, 130], show: F, do: ["Wait half a minute. PC1, IP Configuration: Static, then DHCP again."], why: "10.13.20.21. With us the first try failed, because the switch still needed some seconds for the new VLAN. Sometimes patience is the repair." },
+      { t: "What does the router know?", img: "13-no-route", hi: C(165, 299), show: F, do: ["Router0, CLI."], cmd: "show ip route\nshow ip ospf neighbor", why: "Only C and L, its own networks. No O from OSPF, and 10.13.50.0 is missing. The list of neighbours is empty." },
+      { t: "Fault 4: the router tells us", img: "14-area-message", hi: C(67, 305), show: F, do: ["Open Router1, CLI, and only read."], why: "Every ten seconds: mismatch area ID. The two routers are in different OSPF areas, so they do not become friends.",
+        flow: [["R1", "R2", "OSPF", "Hello! I live in area 0.", "req", ["R1", "R2"]], ["R2", "R1", "OSPF", "I live in area 1. We do not fit.", "rep", ["R2", "R1"]]] },
+      { t: "The same area", img: "15-area-right", hi: C(193, 306), show: F, do: ["Router1, CLI. Press Enter, then paste the text. Wait up to a minute."], cmd: "enable\nshow run | section ospf\nconf t\nrouter ospf 1\nno network 10.13.0.0 0.0.255.255 area 1\nnetwork 10.13.0.0 0.0.255.255 area 0\nend", why: "From LOADING to FULL. The routers are friends now and tell each other their networks." },
+      { t: "The road is good", img: "16-ping-ok", hi: P(236, 321), show: F, do: ["PC0, Command Prompt."], cmd: "ping 10.13.50.10", why: "The server answers. The first ping was lost because the last router still had to look for the server. That is normal." },
+      { t: "Ping yes, page no", img: "17-page-no", hi: [418, 104, 654, 64], show: F, do: ["PC0, Web Browser: http://10.13.50.10"], why: "Request Timeout. The road is fine, so somebody on the way closes the door for web pages. Think of an access list.",
+        flow: [["PC0", "Switch0", "HTTP", "The page, please.", "req", ["PC0", "Server0"]], ["R2", "R1", "ICMP", "Port 80? My list says no.", "rep", ["10.13.12.2", "PC0"]]] },
+      { t: "Fault 5: one line too much", img: "18-rule", hi: C(200, 285), show: F, do: ["Router1, CLI. Press Enter, then paste the text."], cmd: "enable\nshow access-lists\nconf t\nip access-list extended SERVER\nno 10\nend\nshow access-lists", why: "Line 10 refuses www, and its counter shows 24 matches. The counter is the proof. We remove only this line, not the whole list." },
+      { t: "The page is here", img: "19-page-number", hi: [418, 104, 654, 134], show: F, do: ["PC0, Web Browser: http://10.13.50.10"], why: "It opens with the number. Are we finished? No. The goal was the name office.lab." },
+      { t: "Number yes, name no", img: "20-name-no", hi: P(152, 321), show: F, do: ["PC0, Command Prompt."], cmd: "ping 10.13.50.10\nping office.lab", why: "Compare the last digits. The server is 10.13.50.10, but the name leads to 10.13.50.11. If the number works and the name does not, it is DNS.",
+        flow: [["PC0", "Switch0", "DNS", "Where is office.lab?", "req", ["PC0", "Server0"]], ["Server0", "R2", "DNS", "At 10.13.50.11.", "rep", ["Server0", "PC0"]]] },
+      { t: "Fault 6: a typing mistake", img: "22-dns-right", hi: [558, 184, 510, 148], show: F, do: ["Server0, Services, DNS. Click the line office.lab.", "Change the address to 10.13.50.10 and click Save."], why: "One wrong digit, and the whole company says: the internet is broken." },
+      { t: "Now it really works", img: "23-page-name", hi: [418, 104, 654, 134], show: F, do: ["PC0 and PC1, Web Browser: http://office.lab"], why: "Always test with the goal of the user, and on every PC. A ping alone is not the end." },
+      { t: "All green, all written down", img: "25-done", hi: [31, 262, 335, 310], show: F, do: ["Switch0, Router0 and Router1, CLI: save with write.", "Write a small report: what was broken, how you saw it, what you changed."], cmd: "write", why: "Six faults, six repairs. This was the last lab. From the first cable to this network you have come a long way. Well done!" }
+    ],
+    fix: [["I want to start again", "Close the file without saving and open it again. All six faults are back."], ["PC1 still has 169.254", "Wait half a minute after the VLAN change, then click Static and DHCP again."], ["The pasted text does nothing on Router1", "The router was asleep. Click into the CLI, press Enter, type enable, and paste again."], ["PC0 still uses the old gateway", "The PC keeps the old answer. Type ipconfig /renew."]],
+    quiz: ["A colleague changes five things at once, and the network works again. Why are you still not happy?", "Nobody knows which change was the right one. The other four may cause new faults tomorrow, and nothing can be written into the report. So: change one thing, test, and if it did not help, take it back."],
+    test: [
+      { q: "Where do you begin?", o: ["At the bottom: cable and address", "At the web page", "With a new router"], a: 0, w: "Then go up step by step." },
+      { q: "A PC has the address 169.254.169.164. What does it mean?", o: ["No DHCP server has answered", "Everything is fine", "The PC is a server"], a: 0, w: "The PC has given itself this address." },
+      { q: "Who says Destination host unreachable?", o: ["A router that does not know the way", "The server", "The web page"], a: 0, w: "So look at show ip route there." },
+      { q: "The ping works, but the page does not open. What do you look at?", o: ["The access lists", "The cable", "The VLAN"], a: 0, w: "A list can refuse port 80 and permit the ping." },
+      { q: "The number opens the page, the name does not. What is broken?", o: ["DNS", "OSPF", "The switch"], a: 0, w: "The name leads to a wrong address." }
+    ],
+    ask: [
+      ["How do you troubleshoot a network?", "I ask what exactly does not work, since when and for whom. Then I test from the bottom to the top, find the place where it stops, change one thing, test again, and write it down."],
+      ["What are bottom-up, top-down and divide and conquer?", "Bottom-up starts at the cable, top-down starts at the program, and divide and conquer starts in the middle, often with a ping. If the ping works, the fault is above it. If not, it is below."],
+      ["Why do two OSPF routers not become neighbours?", "Different area, different hello or dead times, different mask, the same router ID, a passive interface, or a wrong password. Different MTU stops them later, in ExStart."],
+      ["What is the difference between down/down and administratively down?", "Administratively down means somebody typed shutdown. Down/down means there is no signal: a missing or broken cable, or the other side is off."],
+      ["The user says: the internet is broken. What do you ask first?", "Only you or everybody? Which page or program? Since when, and was anything changed? The answers often show the place of the fault before I touch a device."],
+      ["Why do you write a report after the repair?", "So that the next person finds the same fault in five minutes. It also shows which change was made, if something else breaks later, and it helps to stop the fault from coming back."]
+    ],
+    hi: {
+      title: "Troubleshooting चुनौती", goal: "एक ख़राब नेटवर्क खोलें और शांत योजना से एक-एक करके सभी छह ख़राबियाँ ढूँढें।",
+      example: "डॉक्टर तुरंत दवा नहीं देते। पहले पूछते हैं कि दर्द कहाँ है, फिर जाँचते हैं, फिर एक चीज़ का इलाज करके दोबारा देखते हैं।", need: "इस Lab की फ़ाइल: दो 2911 router, एक 2960 switch, एक server, दो PC, और छह छिपी ख़राबियाँ",
+      idea: [
+        { t: "इसकी ज़रूरत क्यों है?", say: "अब तक हमने नेटवर्क बनाए। पर असली नौकरी में ज़्यादातर नेटवर्क पहले से होता है, और वह चलता नहीं। फ़ोन बजता है और कोई कहता है: internet ख़राब है। तब आपको ख़राबी ढूँढनी होती है, और जल्दी। ख़राबी ढूँढने को troubleshooting कहते हैं।", w: ["यह चलता नहीं!", "ख़राबी कहाँ है?", "जल्दी ढूँढें"] },
+        { t: "डॉक्टर", say: "एक अच्छे डॉक्टर को सोचिए। वे एक साथ दस दवाएँ नहीं देते। पहले सवाल: दर्द कहाँ है, और कब से? फिर जाँच। फिर एक इलाज। और फिर दोबारा देखते हैं: अब बेहतर है? नेटवर्क के साथ हम ठीक यही करते हैं।", w: ["पूछें", "जाँचें", "एक चीज़ ठीक करें", "फिर देखें"] },
+        { t: "नीचे से ऊपर", say: "हमें एक तय क्रम चाहिए, नहीं तो भटक जाएँगे। इसलिए नीचे से शुरू करते हैं। क्या केबल ज़िंदा है? क्या computer का पता सही है? क्या वह अपने router तक पहुँचता है? क्या दूसरे नेटवर्क तक? क्या पन्ना खुलता है? और सबसे आख़िर में: क्या नाम चलता है?", w: ["केबल और पता", "अपना router", "दूसरा नेटवर्क", "पन्ना और नाम"] },
+        { t: "Error कुछ कहता है", say: "Error संदेश आपका दुश्मन नहीं है। वह एक इशारा है। Request timed out का मतलब: कोई जवाब ही नहीं आया। Destination host unreachable का मतलब: एक router ने जवाब दिया, और उसे रास्ता नहीं पता। और अगर ping चले पर पन्ना न खुले, तो सड़क ठीक है, बस कोई एक दरवाज़ा बंद कर रहा है।", w: ["Timed out: जवाब नहीं", "Unreachable: रास्ता नहीं", "Ping हाँ, पन्ना नहीं: दरवाज़ा"] },
+        { t: "हमारी योजना", say: "इस Lab में आपको छह ख़राबियों वाला बना-बनाया नेटवर्क मिलता है। लक्ष्य आसान है: दोनों computer office.lab पन्ना खोलें। पहले अकेले कोशिश करें। जो मिले उसे लिखें। अटक जाएँ, तो यहाँ लौटें, और हम एक-एक कदम करके साथ में ख़राबी ढूँढेंगे।", w: ["छह ख़राबियाँ", "अकेले कोशिश करें", "फिर साथ में"] }
+      ],
+      steps: [
+        { t: "ख़राब नेटवर्क", do: ["इस Lab की फ़ाइल download करें और Packet Tracer में खोलें।", "लक्ष्य: PC0 और PC1 में http://office.lab खुले। पहले अकेले कोशिश करें।"], why: "फ़ाइल जानबूझकर ख़राब है। एक ख़राबी तुरंत दिखती है: दो लाल बत्तियाँ। बाक़ी पाँच छिपी हैं।" },
+        { t: "पहला सवाल: पता है?", do: ["PC0, Desktop, IP Configuration।"], why: "सब ख़ाने ख़ाली हैं। मरी हुई केबल से PC पूछ भी नहीं सकता।" },
+        { t: "दूसरा PC भी बीमार है", do: ["PC1, Desktop, IP Configuration।"], why: "बत्ती हरी है, पर DHCP failed। 169.254 वाले पते का मतलब: मैंने पूछा, किसी ने जवाब नहीं दिया। यानी दोनों PC की ख़राबी अलग है।" },
+        { t: "ख़राबी 1: लाल बत्ती", do: ["Switch0, CLI, Enter दबाएँ। यह command लिखें।"], why: "पहली लाइन पढ़ें: administratively down। केबल ठीक है। किसी इंसान ने यह socket बंद किया है।" },
+        { t: "इसे चालू करें", do: ["Switch0, CLI। यह text paste करें।"], why: "Changed state to up, और लाल बत्तियाँ हरी हो गईं। एक ख़राबी गई।" },
+        { t: "ध्यान से देखें", do: ["PC0, IP Configuration। Static पर, फिर दोबारा DHCP पर क्लिक करें।"], why: "DHCP सफल है, इसलिए कई लोग यहीं देखना बंद कर देते हैं। पर चार में से एक नंबर ग़लत है। दिखा?" },
+        { t: "पास हाँ, दूर नहीं", do: ["PC0, Command Prompt। पहले अपना router, फिर server।"], why: "Router 10.13.10.1 पर जवाब देता है। पर PC को gateway 10.13.10.254 बताया गया है, और वहाँ कोई नहीं रहता।", say: ["10.13.10.254 कौन है?"] },
+        { t: "ख़राबी 2: ग़लत gateway", do: ["Router0, CLI। Enter दबाएँ, फिर text paste करें।"], why: "PC को ठीक न करें। वह जगह ठीक करें जो ग़लत नंबर बाँटती है, वरना कल अगला PC बीमार होगा।" },
+        { t: "नया error अच्छी ख़बर है", do: ["PC0, Command Prompt।"], why: "पहले: चुप्पी। अब: 10.13.10.1 से Destination host unreachable। हम एक घर आगे आए। Router जवाब देता है, पर रास्ता नहीं जानता।", say: ["नमस्ते, server!", "माफ़ करें, यह रास्ता मुझे नहीं पता।"] },
+        { t: "ख़राबी 3: ग़लत कमरा", do: ["पहले PC1 की मदद करते हैं। Switch0, CLI।"], why: "Fa0/2 VLAN 30, OLD में है। ACCOUNTS वाला कमरा, नंबर 20, ख़ाली है। VLAN 30 में पता देने वाला कोई router नहीं है।" },
+        { t: "सही कमरे में", do: ["Switch0, CLI। यह text paste करें।"], why: "अब Fa0/2 ACCOUNTS के साथ है।" },
+        { t: "PC1 ठीक है", do: ["आधा मिनट रुकें। PC1, IP Configuration: Static, फिर दोबारा DHCP।"], why: "10.13.20.21। हमारे यहाँ पहली कोशिश नाकाम रही, क्योंकि switch को नए VLAN के लिए कुछ सेकंड चाहिए थे। कभी-कभी धैर्य ही इलाज है।" },
+        { t: "Router क्या जानता है?", do: ["Router0, CLI।"], why: "सिर्फ़ C और L, अपने नेटवर्क। OSPF का कोई O नहीं, और 10.13.50.0 ग़ायब है। पड़ोसियों की सूची ख़ाली है।" },
+        { t: "ख़राबी 4: router खुद बताता है", do: ["Router1, CLI खोलें और बस पढ़ें।"], why: "हर दस सेकंड: mismatch area ID। दोनों router अलग OSPF area में हैं, इसलिए दोस्त नहीं बनते।", say: ["नमस्ते! मैं area 0 में रहता हूँ।", "मैं area 1 में। हम मेल नहीं खाते।"] },
+        { t: "एक ही area", do: ["Router1, CLI। Enter दबाएँ, फिर text paste करें। एक मिनट तक रुकें।"], why: "LOADING से FULL। अब router दोस्त हैं और एक-दूसरे को अपने नेटवर्क बताते हैं।" },
+        { t: "सड़क ठीक है", do: ["PC0, Command Prompt।"], why: "Server जवाब देता है। पहला ping खोया, क्योंकि आख़िरी router को अभी server ढूँढना था। यह सामान्य है।" },
+        { t: "Ping हाँ, पन्ना नहीं", do: ["PC0, Web Browser: http://10.13.50.10"], why: "Request Timeout। सड़क ठीक है, तो रास्ते में कोई web पन्नों का दरवाज़ा बंद कर रहा है। Access list को सोचें।", say: ["पन्ना दीजिए।", "Port 80? मेरी list मना करती है।"] },
+        { t: "ख़राबी 5: एक लाइन ज़्यादा", do: ["Router1, CLI। Enter दबाएँ, फिर text paste करें।"], why: "लाइन 10 www को मना करती है, और उसका counter 24 match दिखाता है। Counter ही सबूत है। हम सिर्फ़ यह लाइन हटाते हैं, पूरी list नहीं।" },
+        { t: "पन्ना आ गया", do: ["PC0, Web Browser: http://10.13.50.10"], why: "नंबर से खुलता है। क्या काम पूरा? नहीं। लक्ष्य नाम office.lab था।" },
+        { t: "नंबर हाँ, नाम नहीं", do: ["PC0, Command Prompt।"], why: "आख़िरी अंक मिलाएँ। Server 10.13.50.10 है, पर नाम 10.13.50.11 पर ले जाता है। नंबर चले और नाम नहीं, तो ख़राबी DNS में है।", say: ["office.lab कहाँ है?", "10.13.50.11 पर।"] },
+        { t: "ख़राबी 6: लिखने की ग़लती", do: ["Server0, Services, DNS। office.lab वाली लाइन पर क्लिक करें।", "पता बदलकर 10.13.50.10 करें और Save पर क्लिक करें।"], why: "एक ग़लत अंक, और पूरी कंपनी कहती है: internet ख़राब है।" },
+        { t: "अब सच में चलता है", do: ["PC0 और PC1, Web Browser: http://office.lab"], why: "हमेशा user के लक्ष्य से जाँचें, और हर PC पर। सिर्फ़ ping से काम पूरा नहीं होता।" },
+        { t: "सब हरा, सब लिखा हुआ", do: ["Switch0, Router0 और Router1, CLI: write से सेव करें।", "छोटी report लिखें: क्या ख़राब था, कैसे पता चला, क्या बदला।"], why: "छह ख़राबियाँ, छह इलाज। यह आख़िरी Lab था। पहली केबल से इस नेटवर्क तक आप बहुत दूर आए हैं। शाबाश!" }
+      ],
+      fix: [["मैं फिर से शुरू करना चाहता हूँ", "फ़ाइल बिना सेव किए बंद करें और दोबारा खोलें। छहों ख़राबियाँ लौट आती हैं।"], ["PC1 में अभी भी 169.254 है", "VLAN बदलने के बाद आधा मिनट रुकें, फिर Static और दोबारा DHCP पर क्लिक करें।"], ["Router1 पर paste किया text कुछ नहीं करता", "Router सो गया था। CLI में क्लिक करें, Enter दबाएँ, enable लिखें और फिर paste करें।"], ["PC0 अभी भी पुराना gateway लेता है", "PC पुराना जवाब याद रखता है। ipconfig /renew लिखें।"]],
+      quiz: ["एक साथी एक साथ पाँच चीज़ें बदलता है और नेटवर्क चलने लगता है। आप फिर भी खुश क्यों नहीं हैं?", "कोई नहीं जानता कि कौन-सा बदलाव सही था। बाक़ी चार कल नई ख़राबी ला सकते हैं, और report में लिखने को कुछ नहीं है। इसलिए: एक चीज़ बदलें, जाँचें, और फ़ायदा न हो तो उसे वापस करें।"],
+      test: [
+        { q: "कहाँ से शुरू करते हैं?", o: ["नीचे से: केबल और पता", "Web पन्ने से", "नए router से"], w: "फिर एक-एक कदम ऊपर जाएँ।" },
+        { q: "PC का पता 169.254.169.164 है। इसका मतलब?", o: ["किसी DHCP server ने जवाब नहीं दिया", "सब ठीक है", "PC एक server है"], w: "PC ने यह पता खुद रख लिया।" },
+        { q: "Destination host unreachable कौन कहता है?", o: ["वह router जिसे रास्ता नहीं पता", "Server", "Web पन्ना"], w: "इसलिए वहाँ show ip route देखें।" },
+        { q: "Ping चलता है, पर पन्ना नहीं खुलता। क्या देखेंगे?", o: ["Access list", "केबल", "VLAN"], w: "List port 80 को मना करके ping को जाने दे सकती है।" },
+        { q: "नंबर से पन्ना खुलता है, नाम से नहीं। क्या ख़राब है?", o: ["DNS", "OSPF", "Switch"], w: "नाम ग़लत पते पर ले जाता है।" }
+      ],
+      ask: [
+        ["आप नेटवर्क की ख़राबी कैसे ढूँढते हैं?", "पूछता हूँ कि ठीक क्या नहीं चलता, कब से और किसके लिए। फिर नीचे से ऊपर जाँचता हूँ, वह जगह ढूँढता हूँ जहाँ रुकता है, एक चीज़ बदलता हूँ, फिर जाँचता हूँ और लिखता हूँ।"],
+        ["Bottom-up, top-down और divide and conquer क्या हैं?", "Bottom-up केबल से शुरू होता है, top-down program से, और divide and conquer बीच से, अक्सर ping से। Ping चले तो ख़राबी ऊपर है। न चले तो नीचे।"],
+        ["दो OSPF router पड़ोसी क्यों नहीं बनते?", "अलग area, अलग hello या dead समय, अलग mask, एक जैसा router ID, passive interface, या ग़लत password। अलग MTU उन्हें बाद में, ExStart में रोकता है।"],
+        ["Down/down और administratively down में क्या फ़र्क़ है?", "Administratively down मतलब किसी ने shutdown लिखा। Down/down मतलब signal नहीं है: केबल नहीं है या टूटी है, या दूसरी तरफ़ बंद है।"],
+        ["User कहता है: internet ख़राब है। पहले क्या पूछेंगे?", "सिर्फ़ आपका या सबका? कौन-सा पन्ना या program? कब से, और क्या कुछ बदला गया? जवाब अक्सर device छूने से पहले ही ख़राबी की जगह दिखा देते हैं।"],
+        ["ठीक करने के बाद report क्यों लिखते हैं?", "ताकि अगला व्यक्ति वही ख़राबी पाँच मिनट में ढूँढ ले। बाद में कुछ और टूटे तो पता रहता है कि क्या बदला था, और वही ख़राबी लौटने से रुकती है।"]
+      ]
+    },
+    bn: {
+      title: "Troubleshooting চ্যালেঞ্জ", goal: "একটি খারাপ নেটওয়ার্ক খুলুন আর শান্ত পরিকল্পনায় একে একে ছয়টি ত্রুটিই খুঁজে বের করুন।",
+      example: "ডাক্তার সঙ্গে সঙ্গে ওষুধ দেন না। আগে জিজ্ঞেস করেন কোথায় ব্যথা, তারপর পরীক্ষা করেন, তারপর একটি জিনিসের চিকিৎসা করে আবার দেখেন।", need: "এই Lab-এর ফাইল: দুটি 2911 router, একটি 2960 switch, একটি server, দুটি PC, আর ছয়টি লুকানো ত্রুটি",
+      idea: [
+        { t: "এটি কেন দরকার?", say: "এতদিন আমরা নেটওয়ার্ক বানিয়েছি। কিন্তু আসল চাকরিতে বেশিরভাগ সময় নেটওয়ার্ক আগে থেকেই থাকে, আর সেটি চলে না। ফোন বাজে, কেউ বলে: internet খারাপ। তখন আপনাকে ত্রুটি খুঁজতে হয়, আর তাড়াতাড়ি। ত্রুটি খোঁজাকে বলে troubleshooting।", w: ["এটি চলছে না!", "ত্রুটি কোথায়?", "তাড়াতাড়ি খুঁজুন"] },
+        { t: "ডাক্তার", say: "একজন ভালো ডাক্তারের কথা ভাবুন। তিনি একসঙ্গে দশটি ওষুধ দেন না। আগে প্রশ্ন: কোথায় ব্যথা, আর কবে থেকে? তারপর পরীক্ষা। তারপর একটি চিকিৎসা। তারপর আবার দেখেন: এখন কি ভালো? নেটওয়ার্কের সঙ্গে আমরা ঠিক তাই করি।", w: ["জিজ্ঞেস করুন", "পরীক্ষা করুন", "একটি জিনিস সারান", "আবার দেখুন"] },
+        { t: "নিচ থেকে উপরে", say: "আমাদের একটি নির্দিষ্ট ক্রম চাই, নইলে পথ হারাব। তাই নিচ থেকে শুরু করি। কেবল কি জীবিত? Computer-এর ঠিকানা কি ঠিক? সে কি নিজের router পর্যন্ত পৌঁছায়? অন্য নেটওয়ার্ক পর্যন্ত? পাতা কি খোলে? আর সবার শেষে: নাম কি কাজ করে?", w: ["কেবল আর ঠিকানা", "নিজের router", "অন্য নেটওয়ার্ক", "পাতা আর নাম"] },
+        { t: "Error কথা বলে", say: "Error বার্তা আপনার শত্রু নয়। সেটি একটি ইঙ্গিত। Request timed out মানে: কোনো উত্তরই আসেনি। Destination host unreachable মানে: একটি router উত্তর দিয়েছে, আর সে পথ জানে না। আর ping চললেও পাতা না খুললে রাস্তা ঠিক আছে, শুধু কেউ একটি দরজা বন্ধ করছে।", w: ["Timed out: উত্তর নেই", "Unreachable: পথ নেই", "Ping হ্যাঁ, পাতা না: দরজা"] },
+        { t: "আমাদের পরিকল্পনা", say: "এই Lab-এ আপনি ছয়টি ত্রুটি সহ তৈরি নেটওয়ার্ক পাবেন। লক্ষ্য সহজ: দুটি computer-কেই office.lab পাতা খুলতে হবে। আগে একা চেষ্টা করুন। যা পান লিখে রাখুন। আটকে গেলে এখানে ফিরে আসুন, আমরা ধাপে ধাপে একসঙ্গে ত্রুটি খুঁজব।", w: ["ছয়টি ত্রুটি", "একা চেষ্টা করুন", "তারপর একসঙ্গে"] }
+      ],
+      steps: [
+        { t: "খারাপ নেটওয়ার্ক", do: ["এই Lab-এর ফাইল download করে Packet Tracer-এ খুলুন।", "লক্ষ্য: PC0 আর PC1-এ http://office.lab খুলবে। আগে একা চেষ্টা করুন।"], why: "ফাইলটি ইচ্ছে করেই খারাপ। একটি ত্রুটি সঙ্গে সঙ্গে দেখা যায়: দুটি লাল আলো। বাকি পাঁচটি লুকানো।" },
+        { t: "প্রথম প্রশ্ন: ঠিকানা আছে?", do: ["PC0, Desktop, IP Configuration।"], why: "সব ঘর খালি। মৃত কেবল দিয়ে PC জিজ্ঞেসও করতে পারে না।" },
+        { t: "অন্য PC-ও অসুস্থ", do: ["PC1, Desktop, IP Configuration।"], why: "আলো সবুজ, কিন্তু DHCP failed। 169.254 ঠিকানা মানে: জিজ্ঞেস করেছি, কেউ উত্তর দেয়নি। তাই দুটি PC-র ত্রুটি আলাদা।" },
+        { t: "ত্রুটি 1: লাল আলো", do: ["Switch0, CLI, Enter চাপুন। এই command লিখুন।"], why: "প্রথম লাইন পড়ুন: administratively down। কেবল ঠিক আছে। কোনো মানুষ এই socket বন্ধ করেছে।" },
+        { t: "এটি চালু করুন", do: ["Switch0, CLI। Text-টি paste করুন।"], why: "Changed state to up, আর লাল আলো সবুজ হলো। একটি ত্রুটি গেল।" },
+        { t: "ভালো করে দেখুন", do: ["PC0, IP Configuration। Static-এ, তারপর আবার DHCP-তে ক্লিক করুন।"], why: "DHCP সফল, তাই অনেকে এখানেই দেখা থামায়। কিন্তু চারটি সংখ্যার একটি ভুল। দেখতে পেলেন?" },
+        { t: "কাছে হ্যাঁ, দূরে না", do: ["PC0, Command Prompt। আগে নিজের router, তারপর server।"], why: "Router 10.13.10.1-এ উত্তর দেয়। কিন্তু PC-কে gateway বলা হয়েছে 10.13.10.254, আর সেখানে কেউ থাকে না।", say: ["10.13.10.254 কে?"] },
+        { t: "ত্রুটি 2: ভুল gateway", do: ["Router0, CLI। Enter চাপুন, তারপর text paste করুন।"], why: "PC সারাবেন না। যেখান থেকে ভুল সংখ্যা দেওয়া হয় সেটি সারান, নইলে কাল পরের PC অসুস্থ হবে।" },
+        { t: "নতুন error ভালো খবর", do: ["PC0, Command Prompt।"], why: "আগে: নীরবতা। এখন: 10.13.10.1 থেকে Destination host unreachable। আমরা এক বাড়ি এগিয়েছি। Router উত্তর দেয়, কিন্তু পথ জানে না।", say: ["নমস্কার, server!", "দুঃখিত, এই পথ আমি জানি না।"] },
+        { t: "ত্রুটি 3: ভুল ঘর", do: ["আগে PC1-কে সাহায্য করি। Switch0, CLI।"], why: "Fa0/2 আছে VLAN 30, OLD-এ। ACCOUNTS ঘর, নম্বর 20, খালি। VLAN 30-এ ঠিকানা দেওয়ার মতো কোনো router নেই।" },
+        { t: "ঠিক ঘরে", do: ["Switch0, CLI। Text-টি paste করুন।"], why: "এখন Fa0/2 ACCOUNTS-এর পাশে।" },
+        { t: "PC1 সুস্থ", do: ["আধ মিনিট অপেক্ষা করুন। PC1, IP Configuration: Static, তারপর আবার DHCP।"], why: "10.13.20.21। আমাদের প্রথম চেষ্টা ব্যর্থ হয়েছিল, কারণ নতুন VLAN-এর জন্য switch-এর কয়েক সেকেন্ড লাগছিল। কখনও কখনও ধৈর্যই চিকিৎসা।" },
+        { t: "Router কী জানে?", do: ["Router0, CLI।"], why: "শুধু C আর L, নিজের নেটওয়ার্ক। OSPF-এর কোনো O নেই, আর 10.13.50.0 নেই। প্রতিবেশীদের তালিকা খালি।" },
+        { t: "ত্রুটি 4: router নিজেই বলে", do: ["Router1, CLI খুলে শুধু পড়ুন।"], why: "প্রতি দশ সেকেন্ডে: mismatch area ID। দুটি router আলাদা OSPF area-তে, তাই বন্ধু হয় না।", say: ["নমস্কার! আমি area 0-তে থাকি।", "আমি area 1-এ। আমরা মিলি না।"] },
+        { t: "একই area", do: ["Router1, CLI। Enter চাপুন, তারপর text paste করুন। এক মিনিট পর্যন্ত অপেক্ষা করুন।"], why: "LOADING থেকে FULL। Router-রা এখন বন্ধু, আর একে অন্যকে নিজের নেটওয়ার্ক জানায়।" },
+        { t: "রাস্তা ঠিক", do: ["PC0, Command Prompt।"], why: "Server উত্তর দেয়। প্রথম ping হারাল, কারণ শেষ router-কে তখনও server খুঁজতে হচ্ছিল। এটি স্বাভাবিক।" },
+        { t: "Ping হ্যাঁ, পাতা না", do: ["PC0, Web Browser: http://10.13.50.10"], why: "Request Timeout। রাস্তা ঠিক, তাই পথে কেউ web পাতার দরজা বন্ধ করছে। Access list-এর কথা ভাবুন।", say: ["পাতাটি দিন।", "Port 80? আমার list না বলে।"] },
+        { t: "ত্রুটি 5: একটি লাইন বেশি", do: ["Router1, CLI। Enter চাপুন, তারপর text paste করুন।"], why: "লাইন 10 www নিষেধ করে, আর তার counter 24 match দেখায়। Counter-ই প্রমাণ। আমরা শুধু এই লাইনটি সরাই, পুরো list নয়।" },
+        { t: "পাতা এসে গেছে", do: ["PC0, Web Browser: http://10.13.50.10"], why: "সংখ্যা দিয়ে খোলে। কাজ কি শেষ? না। লক্ষ্য ছিল নাম office.lab।" },
+        { t: "সংখ্যা হ্যাঁ, নাম না", do: ["PC0, Command Prompt।"], why: "শেষ অঙ্ক মিলিয়ে দেখুন। Server হলো 10.13.50.10, কিন্তু নাম নিয়ে যায় 10.13.50.11-এ। সংখ্যা চললে আর নাম না চললে, ত্রুটি DNS-এ।", say: ["office.lab কোথায়?", "10.13.50.11-এ।"] },
+        { t: "ত্রুটি 6: লেখার ভুল", do: ["Server0, Services, DNS। office.lab লাইনে ক্লিক করুন।", "ঠিকানা বদলে 10.13.50.10 করুন আর Save-এ ক্লিক করুন।"], why: "একটি ভুল অঙ্ক, আর পুরো কোম্পানি বলে: internet খারাপ।" },
+        { t: "এখন সত্যিই চলছে", do: ["PC0 আর PC1, Web Browser: http://office.lab"], why: "সবসময় user-এর লক্ষ্য দিয়ে পরীক্ষা করুন, আর প্রতিটি PC-তে। শুধু ping-এ কাজ শেষ হয় না।" },
+        { t: "সব সবুজ, সব লেখা", do: ["Switch0, Router0 আর Router1, CLI: write দিয়ে সেভ করুন।", "ছোট report লিখুন: কী খারাপ ছিল, কীভাবে বুঝলেন, কী বদলালেন।"], why: "ছয়টি ত্রুটি, ছয়টি সমাধান। এটিই ছিল শেষ Lab। প্রথম কেবল থেকে এই নেটওয়ার্ক পর্যন্ত আপনি অনেক দূর এসেছেন। সাবাস!" }
+      ],
+      fix: [["আমি আবার শুরু করতে চাই", "সেভ না করে ফাইল বন্ধ করুন আর আবার খুলুন। ছয়টি ত্রুটিই ফিরে আসে।"], ["PC1-এ এখনও 169.254", "VLAN বদলের পরে আধ মিনিট অপেক্ষা করুন, তারপর Static আর আবার DHCP-তে ক্লিক করুন।"], ["Router1-এ paste করা text কিছু করে না", "Router ঘুমিয়ে ছিল। CLI-তে ক্লিক করুন, Enter চাপুন, enable লিখুন আর আবার paste করুন।"], ["PC0 এখনও পুরোনো gateway নেয়", "PC পুরোনো উত্তর মনে রাখে। ipconfig /renew লিখুন।"]],
+      quiz: ["এক সহকর্মী একসঙ্গে পাঁচটি জিনিস বদলান, আর নেটওয়ার্ক আবার চলে। তবু আপনি খুশি নন কেন?", "কেউ জানে না কোন বদলটি ঠিক ছিল। বাকি চারটি কাল নতুন ত্রুটি আনতে পারে, আর report-এ লেখার কিছু নেই। তাই: একটি জিনিস বদলান, পরীক্ষা করুন, কাজ না হলে সেটি ফিরিয়ে নিন।"],
+      test: [
+        { q: "কোথা থেকে শুরু করেন?", o: ["নিচ থেকে: কেবল আর ঠিকানা", "Web পাতা থেকে", "নতুন router দিয়ে"], w: "তারপর ধাপে ধাপে উপরে যান।" },
+        { q: "PC-র ঠিকানা 169.254.169.164। এর মানে কী?", o: ["কোনো DHCP server উত্তর দেয়নি", "সব ঠিক আছে", "PC একটি server"], w: "PC নিজেই এই ঠিকানা নিয়েছে।" },
+        { q: "Destination host unreachable কে বলে?", o: ["যে router পথ জানে না", "Server", "Web পাতা"], w: "তাই সেখানে show ip route দেখুন।" },
+        { q: "Ping চলে, কিন্তু পাতা খোলে না। কী দেখবেন?", o: ["Access list", "কেবল", "VLAN"], w: "List port 80 নিষেধ করে ping-কে যেতে দিতে পারে।" },
+        { q: "সংখ্যায় পাতা খোলে, নামে নয়। কী খারাপ?", o: ["DNS", "OSPF", "Switch"], w: "নাম ভুল ঠিকানায় নিয়ে যায়।" }
+      ],
+      ask: [
+        ["আপনি নেটওয়ার্কের ত্রুটি কীভাবে খোঁজেন?", "জিজ্ঞেস করি ঠিক কী চলছে না, কবে থেকে আর কার জন্য। তারপর নিচ থেকে উপরে পরীক্ষা করি, যেখানে থামে সেই জায়গা খুঁজি, একটি জিনিস বদলাই, আবার পরীক্ষা করি আর লিখে রাখি।"],
+        ["Bottom-up, top-down আর divide and conquer কী?", "Bottom-up কেবল থেকে শুরু হয়, top-down program থেকে, আর divide and conquer মাঝখান থেকে, প্রায়ই ping দিয়ে। Ping চললে ত্রুটি উপরে। না চললে নিচে।"],
+        ["দুটি OSPF router প্রতিবেশী হয় না কেন?", "আলাদা area, আলাদা hello বা dead সময়, আলাদা mask, একই router ID, passive interface, বা ভুল password। আলাদা MTU তাদের পরে, ExStart-এ আটকায়।"],
+        ["Down/down আর administratively down-এর তফাত কী?", "Administratively down মানে কেউ shutdown লিখেছে। Down/down মানে signal নেই: কেবল নেই বা ভাঙা, বা অন্য দিক বন্ধ।"],
+        ["User বলেন: internet খারাপ। আগে কী জিজ্ঞেস করবেন?", "শুধু আপনার, না সবার? কোন পাতা বা program? কবে থেকে, আর কিছু কি বদলানো হয়েছে? উত্তরগুলি প্রায়ই device ছোঁয়ার আগেই ত্রুটির জায়গা দেখায়।"],
+        ["সারানোর পরে report লেখেন কেন?", "যাতে পরের জন একই ত্রুটি পাঁচ মিনিটে খুঁজে পান। পরে অন্য কিছু ভাঙলে জানা যায় কী বদলানো হয়েছিল, আর একই ত্রুটি ফিরে আসা ঠেকায়।"]
+      ]
+    }
+  };
+}

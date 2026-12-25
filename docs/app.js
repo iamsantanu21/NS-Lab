@@ -187,7 +187,7 @@ function length(i) { return Math.max(readTime(i), i === step ? voice.time() : 0)
 function readTime(i) { const s = st(i); if (s.draw) return ideaTime(s); const words = [...s.do, s.why].join(" ").split(/\s+/).length; return Math.max((s.flow?.length || 0) * BEAT + 1200, Math.min(14000, 3000 + words * 230)); }
 
 /* ---------- drawing ---------- */
-// lab.z makes the devices smaller when there are many. A node can have kind: hub, switch, router, cloud, modem, wlc, lwap (access point), tower, laptop, printer or server (a PC if none).
+// lab.z makes the devices smaller when there are many. A node can have kind: hub, switch, router, cloud, modem, wlc, lwap (access point), tower, laptop, printer, server, thing (a smart thing) or mcu (a small computer board) (a PC if none).
 // A link with a third word, such as "con" for the console cable, is on show only when s.show has that word.
 // A cable is drawn when both its ends are on show. s.cut lists broken cables, s.wait cables that a switch keeps closed.
 // For two cables between the same devices, a fourth word moves the line up or down, such as -11 and 11. In s.cut and s.wait it is the third word.
@@ -206,7 +206,9 @@ const NODE = {
   modem: '<rect class="scr" x="-52" y="-22" width="104" height="42" rx="10"/><path class="port" d="M-30 11h36"/>',
   wlc: '<rect class="scr key" x="-56" y="-24" width="112" height="46" rx="8"/><path class="std" d="M-42 13H-14"/>',
   lwap: '<path class="std" d="M-34-22V-40M34-22V-40"/><rect class="scr" x="-52" y="-22" width="104" height="42" rx="12"/>',
-  tower: '<path class="std" fill="none" d="M0-22V-34M-10-39a14 14 0 0 1 20 0M-19-48a27 27 0 0 1 38 0"/><rect class="scr key" x="-54" y="-22" width="108" height="42" rx="12"/>'
+  tower: '<path class="std" fill="none" d="M0-22V-34M-10-39a14 14 0 0 1 20 0M-19-48a27 27 0 0 1 38 0"/><rect class="scr key" x="-54" y="-22" width="108" height="42" rx="12"/>',
+  thing: '<rect class="scr" x="-52" y="-26" width="104" height="50" rx="25"/>',
+  mcu: '<path class="std" d="M-36-26v-11M-12-26v-11M12-26v-11M36-26v-11M-36 24v11M-12 24v11M12 24v11M36 24v11"/><rect class="scr key" x="-54" y="-26" width="108" height="50" rx="7"/>'
 };
 const pair = (l, a, b, dy) => !!l?.some(x => x.includes(a) && x.includes(b) && (x[2] ?? dy) === dy), fs = n => `style="font-size:calc(${n}px*min(var(--fz),1.2))"`;
 function scene(s) {
@@ -216,7 +218,7 @@ function scene(s) {
     if (/^(con|air)/.test(con)) { o += `<line class="ln ${con.replace(/\d/, "")}" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>`; continue; }
     o += `<line class="ln${cut ? " cut" : ""}" x1="${p.x}" y1="${p.y}" x2="${q.x}" y2="${q.y}"/>` + (cut ? `<path class="gone" d="M${(p.x + q.x) / 2 - 8} ${(p.y + q.y) / 2 - 8}l16 16m0-16l-16 16"/>`
       : `<circle class="dt" cx="${p.x + ux}" cy="${p.y + uy}" r="${6 * Math.max(z, .8)}"/><circle class="dt${w}" cx="${q.x - ux}" cy="${q.y - uy}" r="${6 * Math.max(z, .8)}"/>`); }
-  for (const [k, p] of Object.entries(lab.nodes)) if (on(k)) { const box = /hub|switch|router|cloud|modem|wlc|lwap|tower/.test(p.kind);
+  for (const [k, p] of Object.entries(lab.nodes)) if (on(k)) { const box = /hub|switch|router|cloud|modem|wlc|lwap|tower|thing|mcu/.test(p.kind);
     o += `<g transform="translate(${p.x} ${p.y - (box ? 0 : 20 * z)})"><g transform="scale(${z})">${NODE[p.kind || "pc"]}</g><text y="${box ? 1 : 1 * z}" text-anchor="middle" ${fs(z < 1 ? 15 : 19)} font-weight="600">${k}</text>${on(k + ".ip") ? `<text class="ip" y="${z < 1 ? 36 * z + 17 : 64}" text-anchor="middle" ${fs(z < 1 ? 15 : 18)}>${p.now?.[step] || p.ip}</text>` : ""}</g>`; }
   if (!s.show.length) o += `<text x="350" y="120" text-anchor="middle" ${fs(19)} class="ip">${esc(T.appear)}</text>`;
   $("#svg").innerHTML = o + `<g id="pk"></g><text id="say" x="350" y="${z < 1 ? 76 : 84}" text-anchor="middle" ${fs(z < 1 ? 17 : 20)} font-weight="500"></text>`;
