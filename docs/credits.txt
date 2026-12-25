@@ -1,0 +1,12 @@
+Voice credits
+
+English and Hindi: Kokoro-82M by hexgrad, Apache 2.0
+https://huggingface.co/hexgrad/Kokoro-82M
+
+Bengali: Indic Tiny TTS by Sulabh Katiyar, CC BY 4.0
+https://huggingface.co/sulabhkatiyar/indic-tiny-tts-bengali
+Trained on the Rasa dataset by AI4Bharat, CC BY 4.0
+https://huggingface.co/datasets/ai4bharat/Rasa
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+Changes made: pauses shortened.

@@ -110,8 +110,7 @@ async function printSheet() { await Promise.all($$(".sheet img").map(i => i.deco
 function drawHelp() {
   $("#dHelp").innerHTML = `<div class="glang"><div role="group" aria-label="${T.language}">${Object.entries(TEXT).map(([k, v]) => `<button type="button" lang="${k}" data-set="lang" data-val="${k}" aria-pressed="${pref.lang === k}">${v.name}</button>`).join("")}</div><button type="button" class="cross" data-shut title="${T.close}" aria-label="${T.close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
     <div class="gbody"><h2 id="gHead">${T.gHead}</h2><ol class="guide">${T.guide.map(t => `<li><span>${t.replace("{zoom}", icon.zoom)}</span></li>`).join("")}</ol>
-    <p class="dev">${T.dev('<a href="https://iamsantanu21.github.io/" target="_blank" rel="noopener">Santanu</a>')}</p>
-    <details class="thanks"><summary>${T.voices}</summary><p lang="en">English and Hindi: <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro-82M</a> by hexgrad, Apache 2.0. Bengali: <a href="https://huggingface.co/sulabhkatiyar/indic-tiny-tts-bengali" target="_blank" rel="noopener">Indic Tiny TTS</a> by Sulabh Katiyar, trained on the <a href="https://huggingface.co/datasets/ai4bharat/Rasa" target="_blank" rel="noopener">Rasa dataset</a> by AI4Bharat, both <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Pauses shortened.</p></details></div>`;
+    <p class="dev">${T.dev('<a href="https://iamsantanu21.github.io/" target="_blank" rel="noopener">Santanu</a>')}</p></div>`;
 }
 function openHelp() { if ($("dialog[open]")) return; playing = solo = false; if (lab) button(); voice.stop(); drawHelp(); $("#dHelp").showModal(); $("#dHelp").scrollTop = 0; }
 
