@@ -56,7 +56,7 @@
       ["How do you turn on BPDU Guard for all PC ports at once?", "Use spanning-tree portfast bpduguard default in global configuration. It works on every port that runs PortFast."],
       ["How can an err-disabled port recover by itself?", "On real switches with errdisable recovery cause bpduguard and errdisable recovery interval. Without it a person has to use shutdown and no shutdown."],
       ["Why is a strange root dangerous?", "The traffic goes through the strange switch, so its owner can read it. The way can also be slow, and every change makes the network stop for a moment."],
-      ["What priority should your own root have?", "A low one, for example 4096 or 0 with spanning-tree vlan 1 root primary, and a second switch as root secondary. Guards are still needed, because a stranger can also use 0 with a smaller MAC address."]
+      ["What priority should your own root have?", "A low one. The command spanning-tree vlan 1 root primary sets it for you, usually to 24576, or you type a number such as 4096 yourself. Make a second switch root secondary. Guards are still needed, because a stranger can also use 0 with a smaller MAC address."]
     ],
     hi: {
       title: "BPDU Guard और Root Guard", goal: "दीवार के सॉकेट पर लगा अजनबी switch नेटवर्क का मुखिया न बन सके।",
@@ -99,7 +99,7 @@
         ["सब PC पोर्ट पर एक साथ BPDU Guard कैसे लगाते हैं?", "Global configuration में spanning-tree portfast bpduguard default। यह हर PortFast वाले पोर्ट पर काम करता है।"],
         ["Err-disabled पोर्ट अपने आप कैसे ठीक हो सकता है?", "असली switch पर errdisable recovery cause bpduguard और errdisable recovery interval से। नहीं तो इंसान को shutdown और no shutdown लिखना पड़ता है।"],
         ["अजनबी root ख़तरनाक क्यों है?", "डेटा उसके switch से होकर जाता है, इसलिए वह उसे पढ़ सकता है। रास्ता धीमा भी हो सकता है, और हर बदलाव पर नेटवर्क थोड़ी देर रुकता है।"],
-        ["अपने root की priority क्या रखें?", "छोटी, जैसे 4096, या spanning-tree vlan 1 root primary, और दूसरा switch root secondary। Guard फिर भी चाहिए, क्योंकि अजनबी 0 के साथ छोटा MAC पता ला सकता है।"]
+        ["अपने root की priority क्या रखें?", "छोटी। spanning-tree vlan 1 root primary उसे अपने-आप रखता है, आम तौर पर 24576, या 4096 जैसी संख्या ख़ुद लिखें। दूसरे switch को root secondary बनाएँ। Guard फिर भी चाहिए, क्योंकि अजनबी 0 के साथ छोटा MAC पता ला सकता है।"]
       ]
     },
     bn: {
@@ -143,7 +143,7 @@
         ["সব PC পোর্টে একসঙ্গে BPDU Guard কীভাবে লাগান?", "Global configuration-এ spanning-tree portfast bpduguard default। এটি প্রতিটি PortFast পোর্টে কাজ করে।"],
         ["Err-disabled পোর্ট নিজে থেকে কীভাবে ঠিক হতে পারে?", "আসল switch-এ errdisable recovery cause bpduguard আর errdisable recovery interval দিয়ে। নইলে মানুষকেই shutdown আর no shutdown লিখতে হয়।"],
         ["অচেনা root বিপজ্জনক কেন?", "ডেটা তার switch হয়ে যায়, তাই সে তা পড়তে পারে। পথ ধীরও হতে পারে, আর প্রতিটি বদলে নেটওয়ার্ক একটু থামে।"],
-        ["নিজের root-এর priority কত রাখবেন?", "ছোট, যেমন 4096, বা spanning-tree vlan 1 root primary, আর দ্বিতীয় switch root secondary। Guard তবু লাগে, কারণ অচেনা লোক 0 আর ছোট MAC ঠিকানা আনতে পারে।"]
+        ["নিজের root-এর priority কত রাখবেন?", "ছোট। spanning-tree vlan 1 root primary নিজেই তা বসায়, সাধারণত 24576, অথবা 4096-এর মতো সংখ্যা নিজে লিখুন। দ্বিতীয় switch-কে root secondary করুন। Guard তবু লাগে, কারণ অচেনা লোক 0 আর ছোট MAC ঠিকানা আনতে পারে।"]
       ]
     }
   };
