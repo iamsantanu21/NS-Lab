@@ -105,7 +105,7 @@ function pageSheet(L, n) {
 }
 async function printSheet() { await Promise.all($$(".sheet img").map(i => i.decode().catch(() => { }))); print(); }
 
-/* ---------- welcome guide ---------- */
+/* ---------- guide, opened with the Help button ---------- */
 // Drawn again by chrome() when the language changes, so it stays open in the new language.
 function drawHelp() {
   $("#dHelp").innerHTML = `<div class="glang"><div role="group" aria-label="${T.language}">${Object.entries(TEXT).map(([k, v]) => `<button type="button" lang="${k}" data-set="lang" data-val="${k}" aria-pressed="${pref.lang === k}">${v.name}</button>`).join("")}</div><button type="button" class="cross" data-shut title="${T.close}" aria-label="${T.close}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>

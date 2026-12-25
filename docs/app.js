@@ -63,11 +63,10 @@ function leave(name) {
 }
 function home() {
   const n = Object.keys(READY).length, go = last && READY[last[0]];
-  $("#mid").innerHTML = `<div class="intro"><section class="hero"><h1>${T.h1}</h1><p>${T.lead}</p><div class="btns"><a class="btn main" href="#/${go ? last.slice(0, 2).join("/") : 1}">${go ? T.cont : T.start}</a></div>
-    ${go ? `<p>${last[0]}. ${esc(title(LIST[last[0] - 1]))}, ${T.step(last[1], last[2])}</p>` : `<p>${T.free}</p>`}</section><div class="art" aria-hidden="true">${art()}</div></div>
+  $("#mid").innerHTML = `<div class="intro"><section class="hero"><h1>${T.h1}</h1><p>${T.lead}</p><div class="btns"><a class="btn main" href="#/${go ? last.slice(0, 2).join("/") : 1}">${go ? T.cont : T.start}</a>${go ? `<p>${last[0]}. ${esc(title(LIST[last[0] - 1]))}, ${T.step(last[1], last[2])}</p>` : `<p>${T.free}</p>`}</div></section><div class="art" aria-hidden="true">${art()}</div></div>
     <section class="prog"><div><h2>${T.prog}</h2><p>${T.doneOf(done.size, LIST.length)}. ${T.ready(n, LIST.length)}.</p></div><div class="pbar"><i style="width:${done.size / LIST.length * 100}%"></i></div>
     <div class="cards">${CATALOG.map(([g, l]) => `<button type="button" data-group="${esc(g)}"><b>${esc(T.sec[g] || g)}</b><span>${T.doneOf(doneIn(g), l.length)}</span><div class="pbar"><i style="width:${doneIn(g) / l.length * 100}%"></i></div></button>`).join("")}</div></section>
-    <section class="hero"><h2>${T.tools}</h2><div class="btns">${TOOLS.map(k => `<a class="btn" href="#/${k}">${T[TOOL[k]]}</a>`).join("")}<a class="btn" href="#/interview">${T.ask}</a></div></section>`;
+    <section class="hero tls"><h2>${T.tools}</h2><div class="btns">${TOOLS.map(k => `<a class="btn" href="#/${k}">${T[TOOL[k]]}</a>`).join("")}<a class="btn" href="#/interview">${T.ask}</a></div></section>`;
 }
 // The network on the home page: a PC, switch, router, server and phone with messages moving between them.
 function art() {
@@ -313,4 +312,3 @@ function route(e) {
 }
 addEventListener("hashchange", route);
 chrome(); route();
-if (!location.hash.endsWith("/sheet")) openHelp();

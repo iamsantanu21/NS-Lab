@@ -136,6 +136,14 @@ a.lab i{margin-left:auto;font-style:normal;color:var(--ok)}
 .cards button{display:grid;grid-template-columns:1fr auto;align-items:baseline;justify-content:stretch;gap:12px 10px;text-align:left;padding:20px 0;border:0;border-radius:0}.cards button:hover{background:none}.cards b{font-weight:600;font-size:17px;transition:transform .4s var(--ease)}.cards button:hover b{transform:translateX(6px)}
 .cards span{font-weight:400;font-size:13px;color:var(--soft)}.cards .pbar{grid-column:1/-1}
 .btns{display:flex;gap:8px;flex-wrap:wrap}
+/* the whole home page fits on one screen */
+.shell.home #mid:has(.intro){padding:0 12px 10px;gap:clamp(12px,2.6vh,30px);justify-content:space-between}
+.intro{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;flex:none;min-height:clamp(0px,34vh - 12px,320px)}:is([data-size=large],[data-size=xl]) .intro{min-height:0}
+.intro .hero{gap:clamp(9px,1.8vh,18px);padding:4px 0}.intro .hero h1{font-size:clamp(28px,5.4vh,46px)}.intro .hero p{font-size:16px;line-height:1.5;max-width:42em}
+.intro .btns{align-items:center;gap:8px 16px}.intro .btns p{font-size:14px;flex:1 1 200px}.hero .main{min-height:44px;padding:0 22px;font-size:16px}
+.art{min-height:0;position:relative}.art svg{position:absolute;inset:0}
+.prog{gap:8px}.cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px}.cards button{padding:clamp(5px,1.1vh,14px) 0;gap:5px 8px;min-height:0}.cards b{font-size:15px}
+.tls{gap:8px}.tls .btn{min-height:38px;padding:0 14px;font-size:14px}
 
 /* dialogs */
 dialog{border:0;padding:0;background:none;color:var(--ink);max-width:97vw;max-height:94vh;opacity:0;transform:translateY(16px) scale(.98);transition:opacity .25s,transform .45s var(--ease),display .25s allow-discrete,overlay .25s allow-discrete}
@@ -222,6 +230,7 @@ dialog::backdrop{background:#0b0d1266;backdrop-filter:blur(8px);opacity:0;transi
 
 /* motion: things rise softly into place, one after another */
 @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(.96) translateY(-6px)}}
 @keyframes grow{from{transform:scaleX(0)}}
 @keyframes run{0%{offset-distance:0%;opacity:0}8%,86%{opacity:1}96%,100%{offset-distance:100%;opacity:0}}
@@ -229,6 +238,7 @@ dialog::backdrop{background:#0b0d1266;backdrop-filter:blur(8px);opacity:0;transi
 .intro .hero>:nth-child(2),.page>:nth-child(2),#text.in>:nth-child(2){animation-delay:.07s}
 .intro .hero>:nth-child(3),.page>:nth-child(3),#text.in>:nth-child(3),#mid>:nth-child(2){animation-delay:.14s}
 .intro .hero>:nth-child(n+4),.page>:nth-child(n+4),#text.in>:nth-child(n+4),#mid>:nth-child(n+3){animation-delay:.21s}
+.shell.home #mid:has(.intro)>*,.shell.home .intro .hero>*{animation-name:fade}
 .list details::details-content,.more details::details-content,.qa::details-content{height:0;overflow:clip;opacity:0;transition:height .45s var(--ease),opacity .35s,content-visibility .45s allow-discrete}
 .list details[open]::details-content,.more details[open]::details-content,.qa[open]::details-content{height:auto;opacity:1}
 
@@ -237,7 +247,13 @@ dialog::backdrop{background:#0b0d1266;backdrop-filter:blur(8px);opacity:0;transi
 @media(max-width:1000px){.player{flex-wrap:wrap}body{height:auto;display:block}.top{flex-wrap:wrap;gap:0;position:sticky;top:0;padding:10px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px)}.menu>summary span,#vFocus,#vFull,#vKeys{display:none}.credit{padding:0 8px 0 0}
 .shell,.shell.home,.shell.nolist,.shell.focus,.shell.home.nolist{display:flex;flex-direction:column;gap:24px;padding:8px 16px 28px}.shell>*{overflow:visible}.shell:not(.open) .list{display:none}.shell.open .list{display:block}
 .shell.home #mid{padding:0;gap:44px}#mid,#side{flex:none;padding:0}.view{overflow:visible}.net{flex:none;height:140px;min-height:0}.lab-on .player{position:sticky;bottom:0;z-index:4;padding:10px 0;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(14px)}.segs{order:9;flex-basis:100%;margin:0}.segs button{height:16px}}
-@media(max-width:760px){.intro{grid-template-columns:1fr}.art{min-height:0;aspect-ratio:1.25}}
+/* text size on the home page grows only as far as one screen allows */
+@media(min-width:1001px){.shell.home:has(.intro) #mid>*{--fz:1}[data-size=small] .shell.home:has(.intro) #mid>*{--fz:.92}[data-size=large] .shell.home:has(.intro) #mid>*{--fz:1.08}[data-size=xl] .shell.home:has(.intro) #mid>*{--fz:1.12}}
+@media(min-width:1001px) and (max-width:1330px),(min-width:1001px) and (max-height:640px){:is([data-size=large],[data-size=xl]) .shell.home:has(.intro) #mid>*{--fz:1.04}}
+@media(min-width:1001px) and (max-width:1330px){:is([data-size=large],[data-size=xl]) .shell.home:has(.intro) #mid>*{--fz:1}}
+@media(max-width:1000px){:is([data-size=large],[data-size=xl]) .shell.home:has(.intro) #mid>*{--fz:1.04}.shell.home:has(.intro){padding-bottom:12px;gap:0}.shell.home #mid:has(.intro){padding:0;gap:14px;min-height:calc(100dvh - 90px)}}
+@media(max-width:760px){.intro{grid-template-columns:1fr;gap:10px;min-height:0}.intro .hero h1{font-size:25px}.intro .hero p{font-size:14.500px;line-height:1.4}.intro .btns p{flex-basis:130px;font-size:13px}.art{height:92px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.cards b{font-size:13.500px;min-width:0}.cards span{font-size:0}.prog p{font-size:13px}.prog h2{font-size:18px}.shell.home #mid .tls{display:none}.intro .hero{padding:0}.shell.home:has(.intro){padding-top:0}.shell.home #mid:has(.intro){min-height:0}}
+@media(max-width:760px) and (max-height:700px){.art{display:none}}
 @media(max-width:1000px){.view.over{min-height:300px}.think .idea{aspect-ratio:1.6;flex:none}}
 @media(max-width:560px){:root{--tz:min(var(--fz),1.06)}.brand{font-size:16px;gap:7px}.idea{--p:1.25}.think .idea{padding:4px}.top{gap:2px}#langNow{display:none}.top .tools button,.find{width:42px;padding:0;justify-content:center}.find{border-radius:var(--rs)}.menu{position:static}.pop{left:16px;right:16px;width:auto}.row{grid-template-columns:repeat(2,1fr)}.row.three{grid-template-columns:repeat(3,1fr)}.row.sizes{grid-template-columns:repeat(4,1fr)}[data-design=elegant] .player button{font-size:15px}#speed,.player .xs{display:none}#play{flex:1}.view{margin:0 -16px;border-radius:0}.hd{padding:4px 0 12px}.words div,.pstep{grid-template-columns:1fr}.bits i{width:20px;height:30px;font-size:13px}.facts div{grid-template-columns:40% 1fr}.gbody{padding:12px 22px 24px}#dMain[open]{padding:22px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::details-content,::backdrop{animation:none!important;transition:none!important}.art .pk{offset-distance:50%}}
