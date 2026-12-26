@@ -1,6 +1,6 @@
 // Colour, design, text size, light/dark and language. The first of each is the default a new visitor sees.
 const COLOURS = { mono: null, ocean: 205, blue: 262, violet: 300, green: 155, sunset: 45, rose: 10 };
-const SITE = "NS Lab";
+const SITE = "NSI Lab", FULL = "Network and Security Infrastructure Lab";
 const DESIGNS = ["minimal", "soft", "elegant"];
 const SIZES = { small: .9, normal: 1, large: 1.15, xl: 1.3 };
 const store = { get(k, ok) { try { const v = localStorage.getItem("ptl-" + k); return ok.includes(v) ? v : null; } catch { return null; } }, set(k, v) { try { localStorage.setItem("ptl-" + k, v); } catch { } } };
